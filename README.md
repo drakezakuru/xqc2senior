@@ -96,7 +96,7 @@ cat snippets/AGENTS.md >> AGENTS.md
 
 ### Маршруты
 
-- **`session`** (по умолчанию): новая самостоятельная сессия того же проекта. В ZCode — `CreateSession` после однозначного определения текущего проекта; проверка — `WaitSessions` / `SendToSession`. В Claude Code, Codex, OpenCode, Gemini CLI, Cursor — штатный субагент, если доступен; иначе готовое ТЗ для вставки вручную.
+- **`session`** (по умолчанию): новая самостоятельная сессия того же проекта. В ZCode — `CreateSession` после однозначного определения текущего проекта; проверка — `WaitSessions` / `SendToSession`. В Claude Code — CLI `claude --bg "<бриф>"` (фоновая сессия) или `claude --cloud "<бриф>"` (облачная), контроль через `claude agents --json` / `claude logs <id>` / `claude attach <id>`; человек может сам открыть новую сессию через `/fork` (копия чата) или `/bg` (перенос текущего). В Codex — `codex exec "<бриф>"`, `codex fork` / `codex resume`, `codex queue`. В OpenCode, Gemini CLI, Cursor — штатный субагент, если доступен; иначе готовое ТЗ для вставки вручную.
 - **`subagent`**: нативный дочерний исполнитель текущей задачи — по явной просьбе «отдай сабагенту» или если новая сессия недоступна.
 - **Только ТЗ**: пользователь просит сформулировать задачу или запрещает запуск — бриф остаётся в чате.
 
@@ -111,8 +111,8 @@ cat snippets/AGENTS.md >> AGENTS.md
 | Клиент | Путь от корня проекта | Маршрутизация |
 | --- | --- | --- |
 | ZCode | `.zcode/skills/briefboss/` или `.agents/skills/briefboss/` | Новая сессия по умолчанию (`CreateSession`); сабагент (`Agent`) по явной просьбе |
-| Claude Code | `.claude/skills/briefboss/` | Субагент, если доступен; иначе готовое ТЗ для вставки |
-| Codex | `.agents/skills/briefboss/` | Субагент, если доступен; иначе готовое ТЗ |
+| Claude Code | `.claude/skills/briefboss/` | Новая сессия: `claude --bg` / `claude --cloud` (CLI) или `/fork` / `/bg` (вручную); субагент — если доступен |
+| Codex | `.agents/skills/briefboss/` | Новая сессия: `codex exec` / `codex fork` / `codex resume`; субагент — если доступен |
 | OpenCode | `.opencode/skills/briefboss/` (или `.agents/skills/`) | Субагент, если доступен; иначе готовое ТЗ |
 | Gemini CLI | `.gemini/skills/briefboss/` (или `.agents/skills/`) | Субагент, если доступен; иначе готовое ТЗ |
 | Cursor | `.cursor/skills/briefboss/` | Субагент, если доступен; иначе готовое ТЗ |
