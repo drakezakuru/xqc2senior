@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Briefboss installer — installs the skill into ZCode, Claude Code, Codex,
+# XQC2Senior installer — installs the skill into ZCode, Claude Code, Codex,
 # OpenCode, Gemini CLI and Cursor (user scope or project scope).
 #
 # Usage:
@@ -12,13 +12,13 @@
 #   ./install.sh --dry-run               # print what would happen
 #
 # Safe by default: never overwrites an unrelated existing installation
-# without --force; never deletes anything that is not a Briefboss install.
+# without --force; never deletes anything that is not a XQC2Senior install.
 
 set -euo pipefail
 
-SKILL_NAME="briefboss"
+SKILL_NAME="xqc2senior"
 SKILL_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
-MARK_START="<!-- briefboss:start -->"
+MARK_START="<!-- xqc2senior:start -->"
 
 SCOPE="user"
 PROJECT_DIR="$PWD"
@@ -130,7 +130,7 @@ append_snippet() {
     return 0
   fi
   if [ "$DRY_RUN" = 1 ]; then
-    echo "  [dry-run] append Briefboss snippet to $agents_file"
+    echo "  [dry-run] append XQC2Senior snippet to $agents_file"
     return 0
   fi
   [ -f "$agents_file" ] && printf '\n' >> "$agents_file"
@@ -141,7 +141,7 @@ append_snippet() {
 MODE="symlink"
 if [ "$UNINSTALL" = 1 ]; then MODE="uninstall"; elif [ "$COPY" = 1 ]; then MODE="copy"; fi
 
-echo "Briefboss source:  $SKILL_DIR"
+echo "XQC2Senior source:  $SKILL_DIR"
 echo "Scope:             $SCOPE"
 [ "$SCOPE" = "project" ] && echo "Project:           $PROJECT_DIR"
 echo "Harnesses:         $SELECTED"
@@ -158,7 +158,7 @@ for h in $SELECTED; do
       run rm -rf "$target"
       echo "  $h: removed $target"
     else
-      echo "  $h: skip $target (not a Briefboss install — left untouched)"
+      echo "  $h: skip $target (not a XQC2Senior install — left untouched)"
     fi
     continue
   fi
@@ -191,7 +191,7 @@ for h in $SELECTED; do
     if [ "$FORCE" = 1 ]; then
       run rm -rf "$target"
     else
-      echo "  $h: SKIP $target (exists and is not a Briefboss install; use --force to replace)"
+      echo "  $h: SKIP $target (exists and is not a XQC2Senior install; use --force to replace)"
       continue
     fi
   fi
@@ -215,6 +215,6 @@ echo
 if [ "$UNINSTALL" = 1 ]; then
   echo "Done. Restart the harness or open a new chat if the skill is still listed."
 else
-  echo "Done. Restart the harness or open a new chat; the skill appears as 'briefboss'."
+  echo "Done. Restart the harness or open a new chat; the skill appears as 'xqc2senior'."
   [ "$WITH_SNIPPET" = 1 ] || echo "Tip: add --with-snippet (project scope) to enable auto-activation in AGENTS.md, or copy snippets/AGENTS.md by hand."
 fi

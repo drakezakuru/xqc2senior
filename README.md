@@ -1,8 +1,8 @@
-# Briefboss
+# XQC2Senior
 
 Из диктовки или черновой идеи — короткое ТЗ, которое можно отправить в пустой чат или новую сессию. Скилл сохраняет детали и ограничения, подбирает точные термины, отмечает неизвестное и описывает, как проверить результат. Он не угадывает стек, причину бага или требования.
 
-Briefboss — портируемый Agent Skill: работает в ZCode, Claude Code, Codex, OpenCode, Gemini CLI и Cursor. Маршрут по умолчанию — **сабагент** (`subagent`): быстро, результат возвращается в текущий чат, а контекст у сабагента чистый (только готовый бриф). Обычными словами можно переключиться на **новые сессии** (`session`) — разово или режимом на всю сессию.
+XQC2Senior — портируемый Agent Skill: работает в ZCode, Claude Code, Codex, OpenCode, Gemini CLI и Cursor. Маршрут по умолчанию — **сабагент** (`subagent`): быстро, результат возвращается в текущий чат, а контекст у сабагента чистый (только готовый бриф). Обычными словами можно переключиться на **новые сессии** (`session`) — разово или режимом на всю сессию.
 
 ## Пример: из диктовки в ТЗ
 
@@ -36,7 +36,7 @@ Briefboss — портируемый Agent Skill: работает в ZCode, Cla
 - **AC-3:** Проверенная соседняя команда даёт тот же результат, что до правки; в патче нет несвязанных изменений.
 ```
 
-## Что нового в Briefboss
+## Что нового в XQC2Senior
 
 - **Preflight-слоты:** перед ТЗ проверяются `target`, `problem_signal`, `success_criteria`, `constraints`, `verification`, `output_format`, `non_goals`. Что выясняется из репозитория — не спрашивается у пользователя.
 - **Факты vs допущения:** подтверждённое, рабочие допущения и неизвестное разделяются; неизвестное, которое исполнитель может выяснить сам, превращается в шаг проверки, а не в вопрос.
@@ -57,33 +57,33 @@ Briefboss — портируемый Agent Skill: работает в ZCode, Cla
 
 | Харнесс | User scope | Project scope |
 | --- | --- | --- |
-| ZCode | `~/.zcode/skills/briefboss/` | `.zcode/skills/briefboss/` |
-| Claude Code | `~/.claude/skills/briefboss/` | `.claude/skills/briefboss/` |
-| Codex | `~/.agents/skills/briefboss/` | `.agents/skills/briefboss/` |
-| OpenCode | `~/.config/opencode/skills/briefboss/` | `.opencode/skills/briefboss/` |
-| Gemini CLI | `~/.gemini/skills/briefboss/` | `.gemini/skills/briefboss/` |
-| Cursor | `~/.cursor/skills/briefboss/` | `.cursor/skills/briefboss/` |
+| ZCode | `~/.zcode/skills/xqc2senior/` | `.zcode/skills/xqc2senior/` |
+| Claude Code | `~/.claude/skills/xqc2senior/` | `.claude/skills/xqc2senior/` |
+| Codex | `~/.agents/skills/xqc2senior/` | `.agents/skills/xqc2senior/` |
+| OpenCode | `~/.config/opencode/skills/xqc2senior/` | `.opencode/skills/xqc2senior/` |
+| Gemini CLI | `~/.gemini/skills/xqc2senior/` | `.gemini/skills/xqc2senior/` |
+| Cursor | `~/.cursor/skills/xqc2senior/` | `.cursor/skills/xqc2senior/` |
 
-Вручную: скопируй папку `briefboss` (целиком, с `SKILL.md`) в нужный путь из таблицы. Для Claude Code в проекте используется симлинк `.claude/skills/briefboss -> ../../.agents/skills/briefboss`.
+Вручную: скопируй папку `xqc2senior` (целиком, с `SKILL.md`) в нужный путь из таблицы. Для Claude Code в проекте используется симлинк `.claude/skills/xqc2senior -> ../../.agents/skills/xqc2senior`.
 
 ### Проверка
 
-После установки открой новую беседу из корня проекта и проверь список скиллов (`/` в ZCode, `/skills` в Codex, `@briefboss` в OpenCode). Если скилл не виден — убедись, что папка называется `briefboss` и внутри есть `SKILL.md` с frontmatter `name: briefboss`.
+После установки открой новую беседу из корня проекта и проверь список скиллов (`/` в ZCode, `/skills` в Codex, `@xqc2senior` в OpenCode). Если скилл не виден — убедись, что папка называется `xqc2senior` и внутри есть `SKILL.md` с frontmatter `name: xqc2senior`.
 
 ## Автозагрузка
 
-Скилл обнаруживается харнессом автоматически по `description` во frontmatter. Чтобы Briefboss **включался сам** на новые содержательные задачи, добавь правило из [`snippets/AGENTS.md`](snippets/AGENTS.md) в `AGENTS.md` проекта (Claude Code также читает `CLAUDE.md`, Codex/OpenCode/Gemini/Cursor — `AGENTS.md`):
+Скилл обнаруживается харнессом автоматически по `description` во frontmatter. Чтобы XQC2Senior **включался сам** на новые содержательные задачи, добавь правило из [`snippets/AGENTS.md`](snippets/AGENTS.md) в `AGENTS.md` проекта (Claude Code также читает `CLAUDE.md`, Codex/OpenCode/Gemini/Cursor — `AGENTS.md`):
 
 ```bash
 # пример для проекта: добавь блок из snippets/AGENTS.md в AGENTS.md
 cat snippets/AGENTS.md >> AGENTS.md
 ```
 
-Правило короткое: новая содержательная задача → сначала Briefboss; приветствия, простые вопросы и мелкие правки — без брифа; «без briefboss» отключает этап.
+Правило короткое: новая содержательная задача → сначала XQC2Senior; приветствия, простые вопросы и мелкие правки — без брифа; «без xqc2senior» отключает этап.
 
 ## Запуск
 
-Пиши так, как написал бы обычно. Указывать `briefboss` или дописывать флаги не нужно.
+Пиши так, как написал бы обычно. Указывать `xqc2senior` или дописывать флаги не нужно.
 
 | Что написал пользователь | Что происходит |
 | --- | --- |
@@ -107,7 +107,7 @@ cat snippets/AGENTS.md >> AGENTS.md
 - **`session`**: новая самостоятельная сессия того же проекта. В ZCode — `CreateSession` после однозначного определения текущего проекта; проверка — `WaitSessions` / `SendToSession`. В Claude Code — CLI `claude --bg "<бриф>"` (фоновая сессия) или `claude --cloud "<бриф>"` (облачная), контроль через `claude agents --json` / `claude logs <id>` / `claude attach <id>`; человек может сам открыть новую сессию через `/fork` (копия чата) или `/bg` (перенос текущего). В Codex — `codex exec "<бриф>"` (в т.ч. `--json` / `--cloud`), `codex exec fork <id>`; человек в TUI — `/new` (пустой чат) или `/side <задача>` / `/btw` (побочный разговор). В харнессе без инструмента сессий и без прав на CLI — готовое ТЗ для вставки вручную (с объяснением, почему не отправлено).
 - **Только ТЗ**: пользователь просит сформулировать задачу или запрещает запуск — бриф остаётся в чате.
 
-Если Briefboss не подхватился автоматически, его можно вызвать вручную: `briefboss` в меню `/` ZCode, `$briefboss` в Codex CLI/IDE, `/briefboss` в Claude Code, `@briefboss` в OpenCode, либо просьба загрузить `briefboss` в любом харнессе. «Без Briefboss» пропускает этап для одной задачи.
+Если XQC2Senior не подхватился автоматически, его можно вызвать вручную: `xqc2senior` в меню `/` ZCode, `$xqc2senior` в Codex CLI/IDE, `/xqc2senior` в Claude Code, `@xqc2senior` в OpenCode, либо просьба загрузить `xqc2senior` в любом харнессе. «Без XQC2Senior» пропускает этап для одной задачи.
 
 После показа ТЗ «отдай сабагенту» достаточно, если скилл предложил выбор. Если уже был выбран сабагент, «да, но в новую сессию» меняет маршрут: скилл покажет новое назначение и попросит подтвердить его. Неизвестное, которое меняет саму задачу или её границы, блокирует запуск; то, что исполнитель может выяснить по ходу работы, остаётся его задачей.
 
@@ -117,14 +117,14 @@ cat snippets/AGENTS.md >> AGENTS.md
 
 | Клиент | Путь от корня проекта | Маршрутизация |
 | --- | --- | --- |
-| ZCode | `.zcode/skills/briefboss/` или `.agents/skills/briefboss/` | Сабагент по умолчанию (`Agent`); новая сессия (`CreateSession`) — переключателем или разово |
-| Claude Code | `.claude/skills/briefboss/` | Субагент по умолчанию (`Agent`); новая сессия — `claude --bg` / `claude --cloud` (CLI) или `/fork` / `/bg` (вручную) |
-| Codex | `.agents/skills/briefboss/` | Субагент `spawn_agent` (`fork_turns="none"`) по умолчанию; новая сессия — `codex exec` / `codex exec fork` или `/new` в TUI |
-| OpenCode | `.opencode/skills/briefboss/` (или `.agents/skills/`) | Субагент, если доступен; иначе готовое ТЗ |
-| Gemini CLI | `.gemini/skills/briefboss/` (или `.agents/skills/`) | Субагент, если доступен; иначе готовое ТЗ |
-| Cursor | `.cursor/skills/briefboss/` | Субагент, если доступен; иначе готовое ТЗ |
+| ZCode | `.zcode/skills/xqc2senior/` или `.agents/skills/xqc2senior/` | Сабагент по умолчанию (`Agent`); новая сессия (`CreateSession`) — переключателем или разово |
+| Claude Code | `.claude/skills/xqc2senior/` | Субагент по умолчанию (`Agent`); новая сессия — `claude --bg` / `claude --cloud` (CLI) или `/fork` / `/bg` (вручную) |
+| Codex | `.agents/skills/xqc2senior/` | Субагент `spawn_agent` (`fork_turns="none"`) по умолчанию; новая сессия — `codex exec` / `codex exec fork` или `/new` в TUI |
+| OpenCode | `.opencode/skills/xqc2senior/` (или `.agents/skills/`) | Субагент, если доступен; иначе готовое ТЗ |
+| Gemini CLI | `.gemini/skills/xqc2senior/` (или `.agents/skills/`) | Субагент, если доступен; иначе готовое ТЗ |
+| Cursor | `.cursor/skills/xqc2senior/` | Субагент, если доступен; иначе готовое ТЗ |
 
-Все пути ведут к одному набору инструкций: папка `briefboss` с `SKILL.md`. В существующем проекте добавь правило активации из `snippets/AGENTS.md` в действующие инструкции проекта, не заменяя их. Claude Code можно указать `@AGENTS.md` в `CLAUDE.md`, если он его ещё не импортирует.
+Все пути ведут к одному набору инструкций: папка `xqc2senior` с `SKILL.md`. В существующем проекте добавь правило активации из `snippets/AGENTS.md` в действующие инструкции проекта, не заменяя их. Claude Code можно указать `@AGENTS.md` в `CLAUDE.md`, если он его ещё не импортирует.
 
 Скилл не имитирует отдельную сессию сабагентом: если `session` не предоставлен клиентом или запрещён, он оставит готовое ТЗ для вставки вручную. Это касается и клиентов с отдельным API сессий, пока харнесс не выставил этот API как разрешённый инструмент.
 
