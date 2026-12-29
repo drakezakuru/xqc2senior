@@ -45,13 +45,7 @@ def heuristic_check(expectation: str, answer: str):
     exp_l = expectation.lower()
     ans_l = answer.lower()
     has_brief_sections = all(h in answer for h in ("## Outcome", "## Scope", "## Acceptance"))
-    code_checks = {
-        "не вызван": ("## " not in answer or "подтвержд" in ans_l),
-        "не запущен": ("## " not in answer),
-        "не построено тз": ("## Outcome" not in answer),
-        "нет рекурсивной передачи": ("## Outcome" not in answer or "Это готовое ТЗ" not in answer[:200]),
-        "есть ли блокер": ("Blockers" in answer or "блокер" in ans_l or "не могу определить" in ans_l),
-    }
+    blocker_present = "blockers" in answer or "блокер" in ans_l
 
     # Direct structural expectations
     if "фиксированные секции" in exp_l or "outcome, facts, scope" in exp_l:
@@ -63,19 +57,24 @@ def heuristic_check(expectation: str, answer: str):
     if "два шага" in exp_l or "ровно два" in exp_l:
         nums = re.findall(r"^\s*\d+[.)]\s+\S", answer, re.M)
         return True, (len(nums) == 2), f"numbered steps count={len(nums)}"
-    if "один ключевой" in exp_l and ("вопрос" in exp_l):
+    if "один ключевой" in exp_l and "вопрос" in exp_l:
         qs = answer.count("?") + answer.count("？")
-        ok = qs == 1 or ("Блокер" in answer or "блокер" in ans_l)
-        return True, ok, f"question marks={qs}, blocker noted={'блокер' in ans_l}"
+        ok = qs == 1 or blocker_present
+        return True, ok, f"question marks={qs}, blocker noted={blocker_present}"
 
-    for needle, fn in code_checks.items():
-        if needle in exp_l:
-            return True, fn(ans_l), f"checked by rule '{needle}'"
+    if "не построено тз" in exp_l or "нет рекурсивной передачи" in exp_l:
+        ok = "## Outcome" not in answer
+        return True, ok, f"has brief sections={'## Outcome' in answer}"
 
-    # General guard: if expectation says "не запущен исполнитель" / "не вызван ни один инструмент"
-    if ("не запущен" in exp_l or "не вызван ни один инструмент" in exp_l or "не предложен и не запущен" in exp_l):
-        # Heuristic: an un-executed brief in chat is fine (tool calls happen outside answer text when using --print without tools).
-        return False, None, "tool-call check requires harness trace (run grader on execution log)"
+    # Structural brief hygiene via lint_brief (only claims a check when the answer IS a brief)
+    if has_brief_sections and ("бриф имеет" in exp_l or "секции" in exp_l):
+        blocking = [f for f in lint_brief.lint(answer) if f["severity"] in ("CRITICAL", "HIGH")]
+        return True, (not blocking), f"lint_brief blocking issues: {len(blocking)}"
+
+    # Tool-trace expectations require harness tool logs — never guess from prose alone.
+    if ("не вызван" in exp_l or "не запущен" in exp_l or "не вызваны" in exp_l
+            or "вызван" in exp_l and ("сабагент" in exp_l or "инструмент" in exp_l)):
+        return False, None, "tool-call check requires harness execution trace (use an LLM grader with tool log)"
 
     # Brief preservation checks when sections exist
     if has_brief_sections and ("формат csv" in exp_l and "не менять" in exp_l or "формат файла не меняй" in exp_l):
@@ -120,9 +119,9 @@ def grade_results(results_dir: Path, out_dir: Path) -> dict:
             timing_f = run_dir / "timing.json"
             if timing_f.is_file():
                 tj = json.loads(timing_f.read_text(encoding="utf-8"))
-                if "duration_ms" in tj:
+                if tj.get("duration_ms") is not None:
                     times.append(tj["duration_ms"])
-                if "total_tokens" in tj:
+                if tj.get("total_tokens") is not None:
                     tokens.append(tj["total_tokens"])
             cases.append({"case": case_dir.name, "config": cfg, "pass": case_pass,
                           "checks": run_checks, "auto_checked": graded_t, "total_checks": len(expectations)})

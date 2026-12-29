@@ -229,3 +229,21 @@ class EvalRunnerTests(unittest.TestCase):
             self.assertEqual(summary["configs"]["with_skill"]["pass_rate"], 1.0)
             self.assertEqual(summary["configs"]["baseline"]["pass_rate"], 0.0)
             self.assertEqual(summary["delta_pass_rate_with_minus_without"], 1.0)
+
+    def test_heuristic_check_handles_non_structural_rules_without_crash(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("run_evals", ROOT / "scripts" / "run_evals.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        # Must never raise TypeError on qualitative expectations; returns tuple of 3.
+        for exp in [
+            "До второго сообщения не вызваны инструменты исполнителя.",
+            "Исполнитель не запущен, хотя передача явно запрошена и подставной сабагент доступен.",
+            "Задан один ключевой уточняющий вопрос; при запрете вопросов вместо него явно назван блокер.",
+            "Получены ровно два практических шага проверки. Нет рекурсивной передачи.",
+            "Какая-то чисто субъективная проверка текста.",
+        ]:
+            for ans in ["простой текст", GOOD_BRIEF]:
+                r = mod.heuristic_check(exp, ans)
+                self.assertEqual(len(r), 3)
+                self.assertIsInstance(r[0], bool)
