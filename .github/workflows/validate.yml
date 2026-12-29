@@ -1,0 +1,51 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Validate repo and run unit tests
+        run: python3 scripts/validate_repo.py
+      - name: Validate with official skills-ref reference library
+        run: |
+          pip install "click>=8.0" "strictyaml>=1.7.3"
+          git clone --depth 1 https://github.com/agentskills/agentskills "$RUNNER_TEMP/agentskills"
+          PYTHONPATH="$RUNNER_TEMP/agentskills/skills-ref/src" python3 - <<'PY'
+          from pathlib import Path
+          from skills_ref import validator
+          errs = validator.validate(Path.cwd())
+          print("skills-ref errors:", errs)
+          assert not errs, errs
+          PY
+      - name: Test installer in isolated HOME (dry-run and real symlinks)
+        run: |
+          export TMPHOME="$RUNNER_TEMP/fakehome"
+          mkdir -p "$TMPHOME"
+          HOME="$TMPHOME" ./install.sh --user
+          HOME="$TMPHOME" ./install.sh --user
+          for p in "$TMPHOME/.zcode/skills/xqc2senior" "$TMPHOME/.claude/skills/xqc2senior" "$TMPHOME/.agents/skills/xqc2senior"; do
+            test -f "$p/SKILL.md"
+          done
+      - name: Verify packaged .skill contents
+        run: |
+          python3 scripts/package.py
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("xqc2senior.skill") as z:
+              names = z.namelist()
+              assert "xqc2senior/SKILL.md" in names, names
+              assert "xqc2senior/references/routing.md" in names, names
+              assert not any("evals/" in n or ".git" in n for n in names), names
+              print("packaged files:", len(names))
+          PY

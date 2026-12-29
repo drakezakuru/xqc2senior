@@ -1,0 +1,7 @@
+interface:
+  display_name: "XQC2Senior"
+  short_description: "Из сумбурной речи — чёткое ТЗ"
+  default_prompt: "Use $xqc2senior to turn this rough task into a precise standalone brief and hand it off."
+
+policy:
+  allow_implicit_invocation: true

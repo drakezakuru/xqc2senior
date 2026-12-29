@@ -122,6 +122,15 @@ is_our_install() {
   return 1
 }
 
+copy_skill() {
+  # Copy runtime files only — never copy .git, tests or caches into a harness's skills dir.
+  dest="$1"
+  mkdir -p "$dest"
+  tar -C "$SKILL_DIR" \
+    --exclude='./.git' --exclude='./.github' --exclude='./tests' --exclude='__pycache__' --exclude='*.pyc' \
+    -cf - . | tar -C "$dest" -xf -
+}
+
 append_snippet() {
   [ -f "$SKILL_DIR/snippets/AGENTS.md" ] || die "snippets/AGENTS.md missing"
   agents_file="$PROJECT_DIR/AGENTS.md"
@@ -173,11 +182,11 @@ for h in $SELECTED; do
     if is_our_install "$target"; then
       if [ "$COPY" = 1 ] && [ ! -L "$target" ]; then
         run rm -rf "$target"
-        run cp -R "$SKILL_DIR" "$target"
+        if [ "$DRY_RUN" = 1 ]; then echo "  [dry-run] copy $SKILL_DIR -> $target (excluding .git)"; else copy_skill "$target"; fi
         echo "  $h: refreshed copy $target"
       elif [ "$COPY" = 1 ] && [ -L "$target" ]; then
         run rm -f "$target"
-        run cp -R "$SKILL_DIR" "$target"
+        if [ "$DRY_RUN" = 1 ]; then echo "  [dry-run] copy $SKILL_DIR -> $target (excluding .git)"; else copy_skill "$target"; fi
         echo "  $h: replaced symlink with copy $target"
       else
         if [ -L "$target" ]; then
@@ -198,7 +207,7 @@ for h in $SELECTED; do
 
   run mkdir -p "$(dirname -- "$target")"
   if [ "$COPY" = 1 ]; then
-    run cp -R "$SKILL_DIR" "$target"
+    if [ "$DRY_RUN" = 1 ]; then echo "  [dry-run] copy $SKILL_DIR -> $target (excluding .git)"; else copy_skill "$target"; fi
     echo "  $h: copied -> $target"
   else
     run ln -s "$SKILL_DIR" "$target"
